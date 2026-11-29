@@ -190,6 +190,12 @@ button { font: inherit; color: inherit; }
 .prose hr { border: 0; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
 .prose img.inline-img { display: block; max-width: 100%; height: auto; margin: 1.25rem auto; }
 .prose strong { font-weight: 600; }
+/* the running text is justified, as in a paper, and hyphenated in the language of the page. Labels,
+   titles and links keep their own alignment, and Lean names are never hyphenated. */
+p:not([class]), p.muted, .lede, .verdict, .prose li, .comments li, .steps li,
+figure.fig > figcaption {
+  text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+code { hyphens: none; -webkit-hyphens: none; }
 
 /* tables: a heading in labels, hairlines between rows */
 .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
