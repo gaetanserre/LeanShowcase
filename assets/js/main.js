@@ -80,7 +80,8 @@ window.showcaseTypeset = () => typeset(app);
 
 /* ------------------------------------------------------------------ table of contents */
 
-/* Marks the entry of the table of contents being read, and shows the results of its section. */
+/* Marks the entry of the table of contents being read, and unfolds its section: its subsections and
+   its results. */
 function spy() {
   const nav = app.querySelector(".toc");
   if (!nav) return;
@@ -92,7 +93,7 @@ function spy() {
     if (el && el.getBoundingClientRect().top <= line) here = k;
   });
   let section = -1;
-  for (let k = Math.max(here, 0); k >= 0; k--) if (items[k] && items[k].classList.contains("l2")) { section = k; break; }
+  for (let k = here; k >= 0; k--) if (items[k].classList.contains("l2")) { section = k; break; }
   // the results before the first section, or of a text without sections, are always shown
   let inSection = section === -1;
   items.forEach((li, k) => {

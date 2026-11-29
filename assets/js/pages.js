@@ -626,13 +626,12 @@ function pageDevelopment() {
   const toc = [];
   const used = {};
   const numbers = [0, 0];
-  const two = (k) => String(k).padStart(2, "0");
   const heading = (level, text) => {
     const depth = level - TOP_LEVEL;   // 0: section, 1: subsection, then unnumbered
     let num = "";
     if (depth <= 1 && !/^\d/.test(text)) {
-      if (depth === 0) { numbers[0]++; numbers[1] = 0; num = two(numbers[0]); }
-      else { numbers[1]++; num = `${two(numbers[0])}.${numbers[1]}`; }
+      if (depth === 0) { numbers[0]++; numbers[1] = 0; num = String(numbers[0]); }
+      else { numbers[1]++; num = `${numbers[0]}.${numbers[1]}`; }
     }
     let id = slug(text);
     if (used[id]) id += "-" + ++used[id]; else used[id] = 1;
@@ -660,10 +659,16 @@ function pageDevelopment() {
   if (cited.length) toc.push({ level: 2, id: "references", text: "References", num: "" });
   // the entries of the table of contents are links: their own links are removed
   const plain = (t) => inline(t).replace(/<a\b[^>]*>|<\/a>/g, "");
-  const tocHtml = `<nav class="toc" aria-label="Contents"><button class="toc-toggle" type="button" aria-expanded="false">Contents</button><p class="toc-title">Contents</p><ol>${toc.map((t) =>
-    t.level === 0
-      ? `<li class="res ${kindClass(t.name)}"><a href="${esc(routeHref("development", t.name))}" data-target="${esc(t.id)}"><span class="mark"></span><span>${plain(labelOf(t.name))}${t.text ? ` · ${plain(t.text)}` : ""}</span></a></li>`
-      : `<li class="l${t.level}"><a href="${esc(routeHref("development", t.id))}" data-target="${esc(t.id)}">${t.num ? `<span class="num">${t.num}</span>` : ""}<span>${plain(t.text)}</span></a></li>`).join("")}</ol></nav>`;
+  // a result is indented under the last heading before it: `in2` under a section, `in3` under a subsection
+  let under = 2;
+  const tocItem = (t) => {
+    if (t.level !== 0) {
+      under = t.level;
+      return `<li class="l${t.level}"><a href="${esc(routeHref("development", t.id))}" data-target="${esc(t.id)}">${t.num ? `<span class="num">${t.num}</span>` : ""}<span>${plain(t.text)}</span></a></li>`;
+    }
+    return `<li class="res in${under} ${kindClass(t.name)}"><a href="${esc(routeHref("development", t.name))}" data-target="${esc(t.id)}"><span class="mark"></span><span>${plain(labelOf(t.name))}${t.text ? ` · ${plain(t.text)}` : ""}</span></a></li>`;
+  };
+  const tocHtml = `<nav class="toc" aria-label="Contents"><button class="toc-toggle" type="button" aria-expanded="false">Contents</button><p class="toc-title">Contents</p><ol>${toc.map(tocItem).join("")}</ol></nav>`;
   return `<main class="page"><div class="dev">
     <header class="pagehead dev-head"><p class="kicker">Development · ${plural(SHOWN.length, "declaration")}${CMP.state === "accepted" ? ` · <a class="ok" href="#comparator">✓ Checked by comparator</a>` : ""}</p><h1>${inline(META.title || "")}</h1>
       ${(META.authors || []).length ? `<p class="lede">${esc(listOf(META.authors))}</p>` : ""}</header>

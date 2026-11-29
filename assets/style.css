@@ -360,7 +360,7 @@ details.more[open] > summary { margin-bottom: 1rem; }
 .dev .toc { grid-area: toc; }
 .dev .paper { grid-area: body; width: 100%; min-width: 0; }
 @media (min-width: 1080px) {
-  .dev { grid-template-columns: 15rem minmax(0, var(--measure)); grid-template-areas: "toc head" "toc body"; }
+  .dev { grid-template-columns: 17rem minmax(0, var(--measure)); grid-template-areas: "toc head" "toc body"; }
   .toc { position: sticky; top: calc(var(--head) + 2rem); align-self: start;
     max-height: calc(100vh - var(--head) - 4rem); overflow-y: auto; margin-top: 4rem; padding-right: .5rem; }
   .toc-toggle { display: none; }
@@ -383,11 +383,18 @@ details.more[open] > summary { margin-bottom: 1rem; }
 .toc a:hover { color: var(--ink); }
 .toc a[aria-current] { color: var(--ink); border-left-color: var(--accent); }
 .toc .l2 > a { color: var(--ink); font-weight: 500; margin-top: .55rem; }
-.toc .l3 > a { padding-left: 1.6rem; }
-.toc .res > a { padding-left: 1.6rem; font-size: .95em; }
+/* a tree: the number of a subsection under the title of its section, a result under the title of the
+   heading above it */
+.toc { --num2: 1.6rem; --num3: 2rem; }
+.toc .l2 .num { min-width: var(--num2); }
+.toc .l3 .num { min-width: var(--num3); }
+.toc .l3 > a, .toc .res > a { padding-left: calc(.8rem + var(--num2)); }
+.toc .res.in3 > a { padding-left: calc(.8rem + var(--num2) + var(--num3)); }
+.toc .res > a { font-size: .95em; }
 .toc .res .mark { width: .45rem; height: .45rem; margin-right: .5rem; }
-.toc .res:not(.on) { display: none; }
-.toc .num { font: 400 .72rem/1 var(--mono); color: var(--accent-text); min-width: 2.1rem; flex: none; }
+/* only the section being read unfolds: its subsections and its results */
+.toc .l3:not(.on), .toc .res:not(.on) { display: none; }
+.toc .num { font: 400 .72rem/1 var(--mono); color: var(--accent-text); flex: none; }
 
 .references { margin-top: 5rem; }
 .references h2 { font-size: 2rem; font-weight: 700; margin: 0 0 1.25rem; }
